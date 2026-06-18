@@ -1,0 +1,139 @@
+<div class="container">
+  <header class="header">
+    <h1>Búsqueda de Recetas</h1>
+    <p>Busca recetas bajas en carbohidratos</p>
+  </header>
+
+  <!-- Formulario de búsqueda -->
+  <div class="search-section">
+    <div class="search-box">
+      <input
+        type="text"
+        [(ngModel)]="searchTerm"
+        (keydown)="onKeyDown($event)"
+        placeholder="Ej: pizza, pasta, pollo..."
+        class="search-input"
+        [disabled]="loading"
+      />
+      <button
+        (click)="searchRecipes()"
+        class="search-button"
+        [disabled]="loading || !searchTerm.trim()"
+      >
+        {{ loading ? 'Buscando...' : 'BUSCAR' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Mensaje de error -->
+  <div *ngIf="error" class="error-message">
+    {{ error }}
+  </div>
+
+  <!-- Tabla de resultados -->
+  <div *ngIf="recipes.length > 0" class="results-section">
+    <h2>Resultados encontrados: {{ recipes.length }}</h2>
+    <div class="table-responsive">
+      <table class="recipes-table">
+        <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>Descripción</th>
+            <th>Ingredientes</th>
+            <th>Imagen</th>
+            <th>Acción</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let recipe of recipes">
+            <td class="recipe-name">{{ recipe.name }}</td>
+            <td class="recipe-description">{{ recipe.description }}</td>
+            <td class="recipe-ingredients">
+              <ul *ngIf="recipe.ingredients && recipe.ingredients.length > 0">
+                <li *ngFor="let ingredient of recipe.ingredients">
+                  {{ getIngredientName(ingredient) }}
+                </li>
+              </ul>
+              <span *ngIf="!recipe.ingredients || recipe.ingredients.length === 0">
+                No disponible
+              </span>
+            </td>
+            <td class="recipe-image">
+              <img
+                *ngIf="recipe.image"
+                [src]="recipe.image"
+                [alt]="recipe.name"
+                class="thumb-image"
+              />
+              <span *ngIf="!recipe.image">Sin imagen</span>
+            </td>
+            <td class="recipe-action">
+              <button
+                (click)="showDetails(recipe)"
+                class="details-button"
+              >
+                DETALLES
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Modal de detalles -->
+  <div *ngIf="selectedRecipe" class="modal-overlay" (click)="closeDetails()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <button class="close-button" (click)="closeDetails()">✕</button>
+      <div class="modal-content">
+        <div class="modal-image">
+          <img
+            *ngIf="selectedRecipe.image"
+            [src]="selectedRecipe.image"
+            [alt]="selectedRecipe.name"
+          />
+        </div>
+        <div class="modal-info">
+          <h2>{{ selectedRecipe.name }}</h2>
+          
+          <div class="description-section">
+            <div class="description-header">
+              <h3>Descripción</h3>
+              <button
+                (click)="translateDescription()"
+                class="translate-button"
+                [disabled]="translationLoading"
+              >
+                {{ translationLoading ? 'Traduciendo...' : 'TRADUCIR' }}
+              </button>
+            </div>
+            
+            <p class="description">{{ selectedRecipe.description }}</p>
+            
+            <div *ngIf="translatedDescription" class="translated-description">
+              <h4>Descripción en Español</h4>
+              <p>{{ translatedDescription }}</p>
+            </div>
+          </div>
+
+          <h3>Ingredientes</h3>
+          <ul class="ingredients-list">
+            <li *ngFor="let ingredient of selectedRecipe.ingredients">
+              {{ getIngredientName(ingredient) }}
+            </li>
+          </ul>
+
+          <div class="modal-details" *ngIf="selectedRecipe | json as details">
+            <h3>Información adicional</h3>
+            <div class="details-grid">
+              <div *ngFor="let key of getRecipeKeys(selectedRecipe)" class="detail-item">
+                <strong>{{ key }}:</strong>
+                <span>{{ selectedRecipe[key] }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
